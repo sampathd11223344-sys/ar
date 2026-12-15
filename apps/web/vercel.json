@@ -1,6 +1,8 @@
 {
+  "redirects": [
+    { "source": "/m/:id", "destination": "/m.html?id=:id", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/m/:id", "destination": "/m.html?id=:id" },
     { "source": "/models/:id", "destination": "/models/:id.glb" }
   ],
   "headers": [

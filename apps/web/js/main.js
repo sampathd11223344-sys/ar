@@ -8,10 +8,8 @@ function fmtSize(bytes) {
 }
 
 function absUrl(path) {
-  return new URL(path, window.location.origin).href;
+  return new URL(path, window.location.href).href;
 }
-
-/* ---- QR modal ---- */
 function ensureModal() {
   if (document.getElementById("qr-modal")) return;
   const bg = document.createElement("div");
@@ -44,13 +42,13 @@ async function loadGallery() {
   const grid = document.getElementById("grid");
   const status = document.getElementById("status");
   try {
-    const res = await fetch("/data/models.json");
+    const res = await fetch("data/models.json");
     const data = await res.json();
 
     // Best-effort file sizes via HEAD.
     const sizes = await Promise.all(
       data.models.map((m) =>
-        fetch("/models/" + m.id, { method: "HEAD" })
+        fetch("models/" + m.id + ".glb", { method: "HEAD" })
           .then((r) => Number(r.headers.get("content-length") || 0))
           .catch(() => 0)
       )
@@ -59,7 +57,7 @@ async function loadGallery() {
     data.models.forEach((m, i) => {
       const card = document.createElement("div");
       card.className = "card";
-      const viewUrl = "/m/" + encodeURIComponent(m.id);
+      const viewUrl = "m.html?id=" + encodeURIComponent(m.id);
       const abs = absUrl(viewUrl);
       card.innerHTML = `
         <div class="cover ${m.kind}">${KIND_EMOJI[m.kind] || "✨"}</div>

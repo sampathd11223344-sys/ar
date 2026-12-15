@@ -2,7 +2,7 @@
    Supports clean URLs  /m/<id>  (via server/vercel rewrite) and  /m.html?id=<id>. */
 
 function absUrl(path) {
-  return new URL(path, window.location.origin).href;
+  return new URL(path, window.location.href).href;
 }
 
 function getModelId() {
@@ -64,7 +64,7 @@ async function loadViewer() {
 
   let model;
   try {
-    const res = await fetch("/data/models.json");
+    const res = await fetch("data/models.json");
     const data = await res.json();
     model = data.models.find((m) => m.id === id);
     if (!model) throw new Error("Unknown model id: " + id);
@@ -78,11 +78,11 @@ async function loadViewer() {
   document.getElementById("vtitle").textContent = model.name;
   document.getElementById("vnote").textContent = model.note || "";
 
-  const src = "/models/" + model.id;
+  const src = "models/" + model.id + ".glb";
   mv.setAttribute("src", src);
   if (model.animated) mv.setAttribute("autoplay", "");
 
-  const pageUrl = absUrl("/m/" + encodeURIComponent(model.id));
+  const pageUrl = absUrl("m.html?id=" + encodeURIComponent(model.id));
 
   document.getElementById("btn-ar").addEventListener("click", () => {
     try { mv.activateAR(); }

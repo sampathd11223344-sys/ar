@@ -124,9 +124,10 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // Clean model page URL: /m/<id> → m.html (id read from pathname by viewer.js).
-    if (/^\/m\/[^/]+\/?$/.test(pathname)) {
-      serveFile(res, path.join(WEB, "m.html"), null);
+    // Clean model page URL: /m/<id> → redirect to /m.html?id=<id> (relative-URL safe).
+    const mMatch = pathname.match(/^\/m\/([^/]+)\/?$/);
+    if (mMatch) {
+      send(res, 302, { "Location": "/m.html?id=" + encodeURIComponent(mMatch[1]) });
       return;
     }
 
