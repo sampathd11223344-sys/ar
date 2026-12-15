@@ -1,0 +1,100 @@
+{
+  "models": [
+    {
+      "id": "chinnasai",
+      "name": "Chinnasai",
+      "file": "chinnasai.glb",
+      "kind": "person",
+      "animated": false,
+      "note": "Polycam person capture"
+    },
+    {
+      "id": "devimadam",
+      "name": "Devimadam",
+      "file": "devimadam.glb",
+      "kind": "person",
+      "animated": false,
+      "note": "Polycam person capture"
+    },
+    {
+      "id": "guna",
+      "name": "Guna",
+      "file": "guna.glb",
+      "kind": "person",
+      "animated": false,
+      "note": "Polycam person capture"
+    },
+    {
+      "id": "saii",
+      "name": "Saii",
+      "file": "saii.glb",
+      "kind": "person",
+      "animated": false,
+      "note": "Polycam person capture"
+    },
+    {
+      "id": "human-heart",
+      "name": "Realistic Human Heart",
+      "file": "realistic_human_heart.glb",
+      "kind": "object",
+      "animated": false,
+      "note": "Anatomy model"
+    },
+    {
+      "id": "tree-2",
+      "name": "Tree 2",
+      "file": "tree_2.glb",
+      "kind": "object",
+      "animated": false,
+      "note": "Object scan"
+    },
+    {
+      "id": "hitem3d",
+      "name": "Hi3D Sample",
+      "file": "hitem3d-compressed.glb",
+      "kind": "object",
+      "animated": false,
+      "note": "Hi3D compressed output"
+    },
+    {
+      "id": "capture-12-15-2025",
+      "name": "Capture 12_15_2025",
+      "file": "12_15_2025.glb",
+      "kind": "scan",
+      "animated": false,
+      "note": "Textured scan"
+    },
+    {
+      "id": "capture-19-12-2025",
+      "name": "Capture 19_12_2025",
+      "file": "19_12_2025.glb",
+      "kind": "scan",
+      "animated": false,
+      "note": "Textured scan"
+    },
+    {
+      "id": "capture-20-12-2025",
+      "name": "Capture 20_12_2025",
+      "file": "20_12_2025.glb",
+      "kind": "scan",
+      "animated": false,
+      "note": "Textured scan"
+    },
+    {
+      "id": "main",
+      "name": "Main Character",
+      "file": "main.gltf",
+      "kind": "animated",
+      "animated": true,
+      "note": "Rigged + animated (24 meshes)"
+    },
+    {
+      "id": "walking-boy",
+      "name": "Walking Boy",
+      "file": "walking boy.gltf",
+      "kind": "animated",
+      "animated": true,
+      "note": "Rigged + animated (8 meshes)"
+    }
+  ]
+}

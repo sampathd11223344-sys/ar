@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/mcp.json",
+  "_comment": "MCP client config for the free-everything Image->3D->AR stack. MiConvert (miconvert) is the user's MCP: hosted, keyless, free - used for format conversions (HEIC->PNG, GLB->OBJ/STL/FBX). NOTE: MiConvert converts formats; it does NOT generate 3D from photos - image->3D generation uses the user's own Tripo/Meshy key (BYO, user pays). Never commit real keys.",
+  "mcpServers": {
+    "miconvert": {
+      "url": "https://miconvert.com/mcp",
+      "_comment": "Hosted, Streamable HTTP, no API key, no account needed. Tools: convert_file, get_conversion_status, list_supported_formats."
+    },
+    "image-to-3d-ar": {
+      "command": "node",
+      "args": ["./mcp-server/dist/index.js"],
+      "_comment": "Our thin wrapper (Phase 2): create_3d_from_image, get_job_status, get_model, generate_qr, convert_model (delegates to MiConvert). User-supplied provider keys only.",
+      "env": {
+        "IMAGE3D_PROVIDER": "tripo",
+        "IMAGE3D_USER_API_KEY": "user supplies their own key - never ours",
+        "PUBLIC_BASE_URL": "https://ar.example.com",
+        "STORAGE": "jsdelivr-github or r2-free-tier"
+      }
+    }
+  }
+}
