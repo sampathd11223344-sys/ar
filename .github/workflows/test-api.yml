@@ -8,6 +8,11 @@ name: Test live API
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "deploy/**"
+      - "apps/web/server-lib/**"
+      - ".github/workflows/test-api.yml"
 
 permissions:
   contents: read
