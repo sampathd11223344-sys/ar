@@ -280,7 +280,7 @@ function createRouter(deps) {
         return { status: 400, json: { error: "image too large (max 4.5 MB after compression)" } };
       }
 
-      const useTripo = deps.providerKind === "tripo";
+      const useTripo = deps.providerKind === "tripo" && !(bodyObj && (bodyObj.demo === true || bodyObj.demo === "true"));
       const provider = useTripo ? deps.tripo : deps.demo;
       const jobId = newId("job_");
 

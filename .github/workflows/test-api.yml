@@ -29,7 +29,7 @@ jobs:
           HEALTH=$(curl -sS --max-time 30 "$BASE/health" 2>&1)
           RESP=$(curl -sS --max-time 60 -X POST "$BASE" \
             -H "Content-Type: application/json" \
-            -d '{"name":"CI Smoke Test","imageBase64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==","mime":"image/jpeg"}' 2>&1)
+            -d '{"name":"CI Smoke Test","demo":true,"imageBase64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==","mime":"image/jpeg"}' 2>&1)
           CODE=$(curl -sS --max-time 30 -o /dev/null -w "%{http_code}" "$BASE/models/does-not-exist" 2>&1)
 
           {
