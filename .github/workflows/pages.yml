@@ -1,8 +1,15 @@
-name: Deploy AR gallery to GitHub Pages
+# GitHub Pages deployment (optional — the primary host is Vercel).
+#
+# NOTE: creating/enabling a Pages site needs a one-time manual step that the
+# default GITHUB_TOKEN cannot do: repo Settings → Pages → Source: GitHub
+# Actions. After that, run this workflow manually (Actions tab → workflow_dispatch)
+# to publish the gallery at https://<user>.github.io/ar/ as well.
+#
+# The live site is deployed automatically by Vercel on every push.
+
+name: Deploy AR gallery to GitHub Pages (optional)
 
 on:
-  push:
-    branches: ["arena/6ae01f31-ar", "main"]
   workflow_dispatch:
 
 permissions:
@@ -23,10 +30,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Pages (creates the Pages site if needed)
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

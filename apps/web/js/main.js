@@ -62,7 +62,7 @@ async function loadGallery() {
       card.innerHTML = `
         <div class="cover ${m.kind}">${KIND_EMOJI[m.kind] || "✨"}</div>
         <div class="body">
-          <span class="badge ${m.kind}">${m.kind}${m.animated ? " · animated" : ""}</span>
+          <span class="badge ${m.kind}">${m.kind}</span>
           <h3>${m.name}</h3>
           <div class="meta">${m.note || ""}${sizes[i] ? " · " + fmtSize(sizes[i]) : ""}</div>
           <div class="actions">

@@ -1,5 +1,5 @@
 /* Model viewer page logic.
-   Supports clean URLs  /m/<id>  (via server/vercel rewrite) and  /m.html?id=<id>. */
+   Page URL forms supported: m.html?id=<id> (primary), /m/<id> (redirects here). */
 
 function absUrl(path) {
   return new URL(path, window.location.href).href;
@@ -39,6 +39,32 @@ function showQR(title, url) {
     .catch((err) => alert("QR error: " + err));
 }
 
+/* The <model-viewer> component may register slightly late (or the local copy
+   may fail on an exotic browser). We set the model immediately — the element
+   picks up its attributes whenever it upgrades — and only diagnose after a
+   generous grace period, with a CDN fallback build. */
+function ensureViewerComponent(showStatus) {
+  const registered = () => !!(window.customElements && customElements.get("model-viewer"));
+  if (registered()) return;
+
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      if (registered()) return;
+      // Fallback: official CDN module build.
+      const s = document.createElement("script");
+      s.type = "module";
+      s.src = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer-module.min.js";
+      s.onerror = () => showStatus("3D viewer library failed to load. Check your connection and refresh.", true);
+      document.head.appendChild(s);
+      setTimeout(() => {
+        if (!registered()) {
+          showStatus("3D viewer could not start in this browser. Try Chrome/Safari on your phone — AR works best there.", true);
+        }
+      }, 4000);
+    }, 2500);
+  });
+}
+
 async function loadViewer() {
   const status = document.getElementById("vstatus");
   const mv = document.getElementById("mv");
@@ -49,12 +75,7 @@ async function loadViewer() {
     status.classList.toggle("err", !!isErr);
   };
 
-  // Diagnostic: did the model-viewer component register at all?
-  if (!window.customElements || !customElements.get("model-viewer")) {
-    showStatus("3D viewer library failed to load (vendor/model-viewer.min.js). " +
-      "Please refresh, or open this page in a modern browser.", true);
-    return;
-  }
+  ensureViewerComponent(showStatus);
 
   const id = getModelId();
   if (!id) {
@@ -86,7 +107,9 @@ async function loadViewer() {
 
   document.getElementById("btn-ar").addEventListener("click", () => {
     try { mv.activateAR(); }
-    catch (e) { showStatus("AR is not available on this device/browser. Open on a phone with ARCore (Android) or Quick Look (iPhone).", true); }
+    catch (e) {
+      showStatus("AR is not available on this device/browser. Open on a phone with ARCore (Android) or Quick Look (iPhone).", true);
+    }
   });
   document.getElementById("btn-qr").addEventListener("click", () =>
     showQR(model.name + " — scan to view in AR", pageUrl));
