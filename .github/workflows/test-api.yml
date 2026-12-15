@@ -1,8 +1,9 @@
 # Smoke test for the live Image → 3D → AR API (Supabase Edge Function).
-# Runs from GitHub Actions (which can reach supabase.co) and prints the results
-# to the job log — read them with: gh run view <id> --log
+# Runs from GitHub Actions (which can reach supabase.co). Results are written to
+# the run's step summary (readable via the check-runs API) and the job asserts on
+# them, so the run status itself is the PASS/FAIL signal.
 #
-# Usage: gh workflow run test-api.yml   (workflow_dispatch only)
+# Triggers on pushes that touch the API code, or manually (workflow_dispatch).
 
 name: Test live API
 
@@ -21,21 +22,31 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - name: Health check
+      - name: Smoke test live API
         run: |
-          echo "== health =="
-          curl -sS --max-time 30 https://gfmeabloxnumwtnhorgf.supabase.co/functions/v1/generate/health
-          echo
-
-      - name: Create a demo job (instant, seeded result)
-        run: |
-          echo "== create demo job =="
-          curl -sS --max-time 60 -X POST https://gfmeabloxnumwtnhorgf.supabase.co/functions/v1/generate \
+          set -e
+          BASE=https://gfmeabloxnumwtnhorgf.supabase.co/functions/v1/generate
+          HEALTH=$(curl -sS --max-time 30 "$BASE/health")
+          RESP=$(curl -sS --max-time 60 -X POST "$BASE" \
             -H "Content-Type: application/json" \
-            -d '{"name":"CI Smoke Test","imageBase64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==","mime":"image/jpeg"}'
-          echo
+            -d '{"name":"CI Smoke Test","imageBase64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==","mime":"image/jpeg"}')
+          CODE=$(curl -sS --max-time 30 -o /dev/null -w "%{http_code}" "$BASE/models/does-not-exist")
 
-      - name: Model lookup (404 expected for unknown id)
-        run: |
-          echo "== unknown model =="
-          curl -sS --max-time 30 -o /dev/null -w "%{http_code}\n" https://gfmeabloxnumwtnhorgf.supabase.co/functions/v1/generate/models/does-not-exist
+          {
+            echo "## Live API smoke test"
+            echo "### health"
+            echo '```json'
+            echo "$HEALTH"
+            echo '```'
+            echo "### create demo job"
+            echo '```json'
+            echo "$RESP"
+            echo '```'
+            echo "### unknown model lookup → http_code=$CODE (expect 404)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "$HEALTH" | grep -q '"ok":true'
+          echo "$RESP" | grep -q '"status":"done"'
+          echo "$RESP" | grep -q '"model"'
+          test "$CODE" = "404"
+          echo "ALL ASSERTIONS PASSED"
