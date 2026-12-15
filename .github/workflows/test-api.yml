@@ -24,13 +24,13 @@ jobs:
     steps:
       - name: Smoke test live API
         run: |
-          set -e
+          set +e
           BASE=https://gfmeabloxnumwtnhorgf.supabase.co/functions/v1/generate
-          HEALTH=$(curl -sS --max-time 30 "$BASE/health")
+          HEALTH=$(curl -sS --max-time 30 "$BASE/health" 2>&1)
           RESP=$(curl -sS --max-time 60 -X POST "$BASE" \
             -H "Content-Type: application/json" \
-            -d '{"name":"CI Smoke Test","imageBase64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==","mime":"image/jpeg"}')
-          CODE=$(curl -sS --max-time 30 -o /dev/null -w "%{http_code}" "$BASE/models/does-not-exist")
+            -d '{"name":"CI Smoke Test","imageBase64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==","mime":"image/jpeg"}' 2>&1)
+          CODE=$(curl -sS --max-time 30 -o /dev/null -w "%{http_code}" "$BASE/models/does-not-exist" 2>&1)
 
           {
             echo "## Live API smoke test"
@@ -45,8 +45,12 @@ jobs:
             echo "### unknown model lookup → http_code=$CODE (expect 404)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          echo "$HEALTH" | grep -q '"ok":true'
-          echo "$RESP" | grep -q '"status":"done"'
-          echo "$RESP" | grep -q '"model"'
-          test "$CODE" = "404"
+          echo "::notice::health=$HEALTH"
+          echo "::notice::demo_job=$RESP"
+          echo "::notice::unknown_model_code=$CODE"
+
+          echo "$HEALTH" | grep -q '"ok":true' || { echo "::error::health assertion failed"; exit 1; }
+          echo "$RESP" | grep -q '"status":"done"' || { echo "::error::job-done assertion failed"; exit 1; }
+          echo "$RESP" | grep -q '"model"' || { echo "::error::model assertion failed"; exit 1; }
+          test "$CODE" = "404" || { echo "::error::404 assertion failed (got $CODE)"; exit 1; }
           echo "ALL ASSERTIONS PASSED"
