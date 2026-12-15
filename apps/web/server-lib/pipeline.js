@@ -242,7 +242,15 @@ async function advanceJob(deps, jobId) {
    GET  /models/:id   return {model}                                  */
 
 function createRouter(deps) {
-  return async function routeRequest(method, path, bodyObj) {
+  return async function routeRequest(method, rawPath, bodyObj) {
+    /* The API may be mounted under different prefixes (/api/..., /functions/v1/generate/...).
+       Normalise to the known route suffix so any mount point works. */
+    const origPath = String(rawPath || "");
+    let path = origPath;
+    const m = origPath.match(/(\/health|\/jobs\/[^/]+|\/models\/[^/]+)\/?$/);
+    if (m) path = m[1];
+    else path = "/";
+
     if (method === "GET" && path === "/health") {
       return {
         status: 200,
@@ -313,7 +321,7 @@ function createRouter(deps) {
       return { status: 200, json: { model: model } };
     }
 
-    return { status: 404, json: { error: "not found" } };
+    return { status: 404, json: { error: "not found", got: origPath } };
   };
 }
 

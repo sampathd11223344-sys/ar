@@ -13,9 +13,8 @@ const route = createRouter(deps);
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
-  // Strip the function mount path: /functions/v1/generate/jobs/x → /jobs/x
-  let path = url.pathname.replace(/^\/functions\/v1\/[^/]+/, "");
-  if (path === "") path = "/";
+  // The router normalises any mount prefix; pass the raw path through.
+  const path = url.pathname || "/";
   if (req.method === "OPTIONS") return respond(204, null);
   let bodyObj = null;
   if (req.method === "POST") {
