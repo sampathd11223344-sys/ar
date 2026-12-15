@@ -7,48 +7,52 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="wrap" style="padding-bottom:12px">
-    <div class="viewer-shell">
-      <div class="viewer-bar">
-        <a class="btn secondary small" href="index.html">← Gallery</a>
-        <h2 id="vname">…</h2>
-        <span class="note" id="vnote"></span>
-      </div>
+  <header class="topbar">
+    <a class="btn secondary small" href="index.html">← Gallery</a>
+    <div class="logo" style="font-size:1rem" id="vname">…</div>
+    <span class="pill" id="vnote"></span>
+  </header>
 
-      <model-viewer
-        id="mv"
-        camera-controls
-        touch-action="pan-y"
-        ar
-        ar-modes="webxr scene-viewer quick-look"
-        ar-placement="floor"
-        ar-scale="auto"
-        shadow-intensity="1"
-        exposure="1"
-        environment-image="neutral"
-        loading="eager">
-      </model-viewer>
-
-      <div class="viewer-footer">
-        <button class="btn green" id="btn-ar" onclick="document.getElementById('mv').activateAR()">👁 View in AR</button>
-        <button class="btn secondary" id="btn-qr">📱 QR code</button>
-        <button class="btn secondary" id="btn-download">⬇ Download</button>
-        <div class="hint">
-          On phone: tap <b>View in AR</b> and point the camera at the floor.
-          If AR does not open inside an embedded preview, open this page in your browser (new tab) first.
-        </div>
-      </div>
+  <div class="stage-shell">
+    <div class="stage-head">
+      <h2 id="vtitle">Loading…</h2>
+      <span class="note">drag to rotate · pinch to zoom</span>
     </div>
 
-    <div class="status-strip" id="vstatus"></div>
+    <model-viewer
+      id="mv"
+      camera-controls
+      touch-action="pan-y"
+      auto-rotate
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      ar-placement="floor"
+      ar-scale="auto"
+      shadow-intensity="1"
+      exposure="1"
+      environment-image="neutral"
+      loading="eager">
+    </model-viewer>
 
-    <footer class="site">
-      QR encodes this page's URL — scan it on a phone to open the same model in AR.
-    </footer>
+    <div class="actionbar">
+      <button class="btn green" id="btn-ar">👁 View in AR</button>
+      <button class="btn secondary" id="btn-qr">📱 QR code</button>
+      <button class="btn secondary" id="btn-download">⬇ Download GLB</button>
+      <div class="hint">
+        On your phone: tap <b>View in AR</b> and point the camera at the floor.
+        If AR doesn't start inside an embedded preview, open this page in your browser (new tab) first.
+      </div>
+    </div>
   </div>
 
+  <div class="status-strip" id="vstatus"></div>
+
+  <footer class="site">
+    The QR code opens this exact page — scan it on a phone to see the model in your room.
+  </footer>
+
   <script src="vendor/qrcode.min.js"></script>
-  <script type="module" src="vendor/model-viewer.min.js"></script>
+  <script src="vendor/model-viewer.min.js"></script>
   <script src="js/viewer.js"></script>
 </body>
 </html>

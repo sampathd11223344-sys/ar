@@ -83,6 +83,7 @@ function serveFile(res, filePath, downloadName) {
 }
 
 function resolveModel(id) {
+  if (id.endsWith(".glb")) id = id.slice(0, -4); // /models/<id>.glb → /models/<id>
   const meta = MODEL_MAP.get(id);
   if (!meta) return null;
   // Prefer optimised copy if it exists (e.g. apps/web/models/<id>.glb).
@@ -120,6 +121,12 @@ const server = http.createServer((req, res) => {
         return;
       }
       serveFile(res, resolved.filePath, wantDownload ? resolved.downloadName : null);
+      return;
+    }
+
+    // Clean model page URL: /m/<id> → m.html (id read from pathname by viewer.js).
+    if (/^\/m\/[^/]+\/?$/.test(pathname)) {
+      serveFile(res, path.join(WEB, "m.html"), null);
       return;
     }
 

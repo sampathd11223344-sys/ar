@@ -7,28 +7,40 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="wrap">
-    <header class="site">
-      <h1>📦➡️🧊➡️🕶️ Image → 3D → AR</h1>
-      <span class="tag">Phase 0 · Gallery</span>
-      <div class="sub">
-        All repo models, AR-ready. Open <b>View in AR</b> on your phone (or scan the QR) —
-        Android: WebXR in-browser AR · iPhone: Quick Look AR. GLB-only, no USDZ needed.
-      </div>
-    </header>
+  <header class="topbar">
+    <div class="logo">📦 ➜ 🧊 ➜ 🕶️ <span class="grad">Image → 3D → AR</span></div>
+    <span class="pill">Phase 0 · Gallery</span>
+  </header>
 
+  <section class="hero">
+    <h1>Every 3D model, ready for your room.</h1>
+    <p>Tap a model, scan the QR with your phone, and place it in AR —
+       Android opens WebXR in the browser, iPhone opens Quick Look. No app install needed.</p>
+    <div class="steps">
+      <span class="step">① Pick a model</span>
+      <span class="step">② Scan the QR</span>
+      <span class="step">③ Tap “View in AR”</span>
+    </div>
+  </section>
+
+  <div class="wrap">
     <div class="status-strip" id="status"></div>
+
+    <div class="section-title">
+      <h2>All models</h2>
+      <span id="count"></span>
+    </div>
     <div class="grid" id="grid"></div>
 
     <footer class="site">
-      Phase 0 of the Image→3D→AR project — existing captures served with <code>&lt;model-viewer&gt;</code>,
-      QR codes point at each model's page URL. Next (Phase 1): image upload → AI generation (Tripo/Meshy)
-      → auto-publish here.
+      Phase 0 of the <b>Image→3D→AR</b> project — existing captures served with
+      <code>&lt;model-viewer&gt;</code> · GLB-only (no USDZ needed on iPhone) · QR codes point to each model's page.
+      Next (Phase 1): upload a photo ➜ AI generates the 3D model ➜ it appears here automatically.
     </footer>
   </div>
 
   <script src="vendor/qrcode.min.js"></script>
-  <script type="module" src="vendor/model-viewer.min.js"></script>
+  <script src="vendor/model-viewer.min.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

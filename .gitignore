@@ -2,8 +2,7 @@
 node_modules/
 .vendortmp/
 
-# Generated optimised model copies (created by scripts/optimise, not committed)
-apps/web/models/
+# NOTE: apps/web/models/ (optimised GLBs, ~5 MB) IS committed — Vercel + jsDelivr serve these.
 
 # OS / editor noise
 .DS_Store

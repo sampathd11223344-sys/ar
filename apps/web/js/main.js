@@ -34,7 +34,7 @@ function showQR(title, url) {
   document.getElementById("qr-title").textContent = title;
   document.getElementById("qr-url").textContent = url;
   const canvas = document.getElementById("qr-canvas");
-  QRCode.toCanvas(canvas, url, { width: 232, margin: 1, color: { dark: "#0b1020", light: "#ffffff" } })
+  QRCode.toCanvas(canvas, url, { width: 232, margin: 1, color: { dark: "#17233d", light: "#ffffff" } })
     .then(() => document.getElementById("qr-modal").classList.add("open"))
     .catch((err) => alert("QR error: " + err));
 }
@@ -47,7 +47,7 @@ async function loadGallery() {
     const res = await fetch("/data/models.json");
     const data = await res.json();
 
-    // Fetch actual file sizes via HEAD requests (best effort).
+    // Best-effort file sizes via HEAD.
     const sizes = await Promise.all(
       data.models.map((m) =>
         fetch("/models/" + m.id, { method: "HEAD" })
@@ -59,15 +59,18 @@ async function loadGallery() {
     data.models.forEach((m, i) => {
       const card = document.createElement("div");
       card.className = "card";
-      const viewUrl = "m.html?id=" + encodeURIComponent(m.id);
+      const viewUrl = "/m/" + encodeURIComponent(m.id);
       const abs = absUrl(viewUrl);
       card.innerHTML = `
-        <span class="badge ${m.kind}">${KIND_EMOJI[m.kind] || "✨"} ${m.kind}</span>
-        <h3>${m.name}</h3>
-        <div class="meta">${m.note || ""}${sizes[i] ? " · " + fmtSize(sizes[i]) : ""}${m.animated ? " · animation" : ""}</div>
-        <div class="actions">
-          <a class="btn green" href="${viewUrl}">👁 View in AR</a>
-          <button class="btn secondary" data-qr="${abs}" data-name="${m.name}">📱 QR</button>
+        <div class="cover ${m.kind}">${KIND_EMOJI[m.kind] || "✨"}</div>
+        <div class="body">
+          <span class="badge ${m.kind}">${m.kind}${m.animated ? " · animated" : ""}</span>
+          <h3>${m.name}</h3>
+          <div class="meta">${m.note || ""}${sizes[i] ? " · " + fmtSize(sizes[i]) : ""}</div>
+          <div class="actions">
+            <a class="btn green" href="${viewUrl}">👁 View in AR</a>
+            <button class="btn secondary" data-qr="${abs}" data-name="${m.name}">📱 QR</button>
+          </div>
         </div>`;
       card.querySelector("[data-qr]").addEventListener("click", (e) => {
         showQR(e.currentTarget.dataset.name + " — scan to view in AR", e.currentTarget.dataset.qr);
@@ -75,11 +78,12 @@ async function loadGallery() {
       grid.appendChild(card);
     });
 
-    status.textContent = data.models.length + " models ready · tap View in AR on your phone";
+    document.getElementById("count").textContent = data.models.length + " models · AR-ready";
+    status.textContent = "Tip: open this page on your phone and tap “View in AR” directly.";
     status.classList.add("show");
   } catch (err) {
     status.textContent = "Failed to load models: " + err;
-    status.classList.add("show");
+    status.classList.add("show", "err");
   }
 }
 
