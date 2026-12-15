@@ -1,0 +1,46 @@
+%% Image -> 3D -> AR + QR : System Architecture (v2 - BYO key, GLB-only, free-everything)
+flowchart TB
+    subgraph Client["Client Web App - free to use"]
+        UI["Upload Page<br/>+ BYO key setup (once)"]
+        VIEW["AR View Page<br/>model-viewer + QR<br/>/m/:id - keyless"]
+        UI --> VIEW
+    end
+
+    subgraph Backend["Backend - free tier"]
+        API["REST API<br/>POST /upload<br/>GET /jobs/:id<br/>GET /models/:id"]
+        WORKER["Job Worker<br/>generate with USER KEY<br/>optimise GLB-only"]
+        API --> WORKER
+    end
+
+    subgraph UserKeys["User's own accounts - user pays / free tier"]
+        TRIPO["Tripo (default)<br/>200 credits/mo free"]
+        MESHY["Meshy (option)<br/>100 credits/mo free"]
+    end
+
+    subgraph FreeServices["Free services"]
+        MICONV["MiConvert (miconvert)<br/>keyless MCP / free key<br/>HEIC to PNG, GLB to OBJ/STL/FBX"]
+    end
+
+    subgraph Storage["Free storage"]
+        DB[("SQLite/Postgres free<br/>models, jobs")]
+        CDN["GitHub + jsDelivr<br/>or Cloudflare R2 free<br/>model.glb + poster + qr.png"]
+    end
+
+    UI -- "1. POST image" --> API
+    API -- "2. create job" --> DB
+    WORKER -- "3. generate (user's key)" --> UserKeys
+    UserKeys -- "4. raw GLB" --> WORKER
+    WORKER -. "5. optional format glue" .-> MICONV
+    WORKER -- "6. compress + upload" --> CDN
+    WORKER -- "7. job done" --> DB
+    API -- "8. model + QR" --> VIEW
+    VIEW -- "9. QR scan on phone - AR" --> VIEW
+
+    style UI fill:#e3f2fd,stroke:#1976d2
+    style VIEW fill:#e8f5e9,stroke:#388e3c
+    style API fill:#fff3e0,stroke:#f57c00
+    style WORKER fill:#fff3e0,stroke:#f57c00
+    style TRIPO fill:#fff3e0,stroke:#f57c00
+    style MESHY fill:#fff3e0,stroke:#f57c00
+    style MICONV fill:#f3e5f5,stroke:#7b1fa2
+    style CDN fill:#fce4ec,stroke:#c2185b

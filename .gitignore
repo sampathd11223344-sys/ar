@@ -1,0 +1,10 @@
+# Dependencies / build
+node_modules/
+.vendortmp/
+
+# Generated optimised model copies (created by scripts/optimise, not committed)
+apps/web/models/
+
+# OS / editor noise
+.DS_Store
+*.swp
