@@ -65,6 +65,28 @@ function ensureViewerComponent(showStatus) {
   });
 }
 
+/* Seeded models live in data/models.json; generated models come from the API. */
+async function resolveModel(id) {
+  try {
+    const res = await fetch("data/models.json");
+    const data = await res.json();
+    const m = (data.models || []).find((x) => x.id === id);
+    if (m) return m;
+  } catch (e) { /* fall through to the API */ }
+  const r = await fetch(apiUrl("/models/" + encodeURIComponent(id)));
+  if (!r.ok) throw new Error("Unknown model id: " + id);
+  const j = await r.json();
+  const rec = j.model || {};
+  return {
+    id: id,
+    name: rec.name || id,
+    note: rec.note || "",
+    animated: !!rec.animated,
+    glbUrl: rec.glb_url,
+    file: String(rec.glb_url || "").split("/").pop() || id + ".glb",
+  };
+}
+
 async function loadViewer() {
   const status = document.getElementById("vstatus");
   const mv = document.getElementById("mv");
@@ -85,10 +107,7 @@ async function loadViewer() {
 
   let model;
   try {
-    const res = await fetch("data/models.json");
-    const data = await res.json();
-    model = data.models.find((m) => m.id === id);
-    if (!model) throw new Error("Unknown model id: " + id);
+    model = await resolveModel(id);
   } catch (err) {
     showStatus("Error: " + err.message, true);
     return;
@@ -99,7 +118,7 @@ async function loadViewer() {
   document.getElementById("vtitle").textContent = model.name;
   document.getElementById("vnote").textContent = model.note || "";
 
-  const src = "models/" + model.id + ".glb";
+  const src = model.glbUrl || ("models/" + model.id + ".glb");
   mv.setAttribute("src", src);
   if (model.animated) mv.setAttribute("autoplay", "");
 

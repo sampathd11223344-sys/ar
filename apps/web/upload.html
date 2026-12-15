@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload photo → 3D + AR</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html">📦 ➜ 🧊 ➜ 🕶️ <span class="grad">Image → 3D → AR</span></a>
+    <span class="spacer"></span>
+    <a class="pill pill-link" href="index.html">Gallery</a>
+  </header>
+
+  <section class="hero">
+    <h1>Your photo → 3D + AR</h1>
+    <p>Upload any photo. Get a 3D model you can rotate, download, and place in your room with your phone camera.</p>
+  </section>
+
+  <section class="wrap">
+    <!-- step 1: pick -->
+    <div id="pick-card" class="card upload-card">
+      <div id="drop" class="drop">
+        <div class="drop-inner">
+          <div class="drop-icon">📷</div>
+          <div><strong>Tap to pick a photo</strong> or drag &amp; drop here</div>
+          <div class="muted">JPG, PNG or WebP · works best with a clear subject</div>
+        </div>
+        <input id="file" type="file" accept="image/*" hidden>
+      </div>
+      <div id="preview-row" class="preview-row" hidden>
+        <img id="preview" alt="your photo">
+        <div class="preview-form">
+          <label for="name">Name your model</label>
+          <input id="name" type="text" maxlength="60" placeholder="e.g. My dog">
+          <button id="go" class="btn primary">✨ Generate 3D model</button>
+          <div class="muted" id="size-note"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- step 2: progress -->
+    <div id="progress-card" class="card" hidden>
+      <h2 id="progress-title">Working on it…</h2>
+      <div class="bar"><div id="bar-fill" class="bar-fill"></div></div>
+      <ol id="steps" class="steps">
+        <li data-step="upload">Uploading photo</li>
+        <li data-step="generate">Generating 3D model</li>
+        <li data-step="finish">Preparing for AR</li>
+        <li data-step="done">Done</li>
+      </ol>
+      <div class="muted" id="progress-note">This usually takes 1–3 minutes. Keep this page open.</div>
+      <button id="cancel" class="btn secondary" hidden>Start over</button>
+    </div>
+
+    <!-- step 3: result -->
+    <div id="result-card" class="card" hidden>
+      <h2 id="result-title">🎉 Your 3D model is ready!</h2>
+      <div class="viewer-box">
+        <model-viewer id="rmv" camera-controls auto-rotate shadow-intensity="1"
+          environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look"
+          ar-placement="floor" ar-scale="auto" camera-orbit="0deg 75deg 105%"></model-viewer>
+      </div>
+      <div class="btn-row">
+        <button id="r-ar" class="btn primary">📱 View in AR</button>
+        <button id="r-qr" class="btn">🔳 QR code</button>
+        <a id="r-page" class="btn secondary" target="_blank" rel="noopener">AR page ↗</a>
+        <a id="r-dl" class="btn secondary" download>⬇ Download GLB</a>
+      </div>
+      <div class="muted" id="result-note"></div>
+      <button id="again" class="btn">📷 Try another photo</button>
+    </div>
+
+    <!-- error -->
+    <div id="error-card" class="card" hidden>
+      <h2>😕 Something went wrong</h2>
+      <p id="error-text"></p>
+      <button id="retry" class="btn primary">Try again</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Photo → 3D by Tripo · format tools by MiConvert · hosted free</p>
+    <p><a href="index.html">← Back to the gallery</a></p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="vendor/model-viewer.min.js"></script>
+  <script src="js/upload.js"></script>
+</body>
+</html>

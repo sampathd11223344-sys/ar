@@ -1,0 +1,36 @@
+# Smoke test for the live Image → 3D → AR API (Supabase Edge Function).
+# Runs from GitHub Actions (which can reach supabase.co) and prints the results
+# to the job log — read them with: gh run view <id> --log
+#
+# Usage: gh workflow run test-api.yml   (workflow_dispatch only)
+
+name: Test live API
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health check
+        run: |
+          echo "== health =="
+          curl -sS --max-time 30 https://gfmeabloxnumwtnhorgf.supabase.co/functions/v1/generate/health
+          echo
+
+      - name: Create a demo job (instant, seeded result)
+        run: |
+          echo "== create demo job =="
+          curl -sS --max-time 60 -X POST https://gfmeabloxnumwtnhorgf.supabase.co/functions/v1/generate \
+            -H "Content-Type: application/json" \
+            -d '{"name":"CI Smoke Test","imageBase64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==","mime":"image/jpeg"}'
+          echo
+
+      - name: Model lookup (404 expected for unknown id)
+        run: |
+          echo "== unknown model =="
+          curl -sS --max-time 30 -o /dev/null -w "%{http_code}\n" https://gfmeabloxnumwtnhorgf.supabase.co/functions/v1/generate/models/does-not-exist

@@ -54,6 +54,73 @@ function loadModelMap() {
 
 const MODEL_MAP = loadModelMap();
 
+/* ---- Phase 1a API — local dev mirror of the Supabase Edge Function "generate".
+   Shared pipeline code: apps/web/server-lib/pipeline.js (also deployed inside the
+   Edge Function). Local store keeps data in ./data-local (gitignored). ---- */
+const pipeline = require("./apps/web/server-lib/pipeline.js");
+const LOCAL_DIR = path.join(ROOT, "data-local");
+
+function makeLocalStore(dir) {
+  const dbPath = path.join(dir, "store.json");
+  function load() {
+    try { return JSON.parse(fs.readFileSync(dbPath, "utf8")); }
+    catch (e) { return { jobs: {}, models: {} }; }
+  }
+  function save(db) {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(dbPath, JSON.stringify(db, null, 2));
+  }
+  return {
+    kind: "local",
+    insertJob: async (job) => {
+      const db = load(); job.created_at = new Date().toISOString();
+      db.jobs[job.id] = job; save(db); return job;
+    },
+    updateJob: async (id, patch) => {
+      const db = load(); const j = db.jobs[id];
+      if (!j) return null;
+      Object.assign(j, patch, { updated_at: new Date().toISOString() });
+      save(db); return j;
+    },
+    getJob: async (id) => load().jobs[id] || null,
+    insertModel: async (m) => {
+      const db = load(); m.created_at = new Date().toISOString();
+      db.models[m.id] = m; save(db); return m;
+    },
+    getModel: async (id) => load().models[id] || null,
+    uploadGlb: async (rel, bytes) => {
+      const p = path.join(dir, "models", rel);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, Buffer.from(bytes));
+      return "/local-models/" + rel;
+    },
+  };
+}
+
+const apiRoute = pipeline.createRouter({
+  store: makeLocalStore(LOCAL_DIR),
+  tripo: pipeline.makeTripoProvider(process.env.TRIPO_API_KEY || ""),
+  demo: pipeline.makeDemoProvider(["tree-2", "human-heart", "chinnasai", "guna", "devimadam", "saii"]),
+  providerKind: process.env.TRIPO_API_KEY ? "tripo" : "demo",
+});
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > 8 * 1024 * 1024) { reject(new Error("body too large")); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on("end", () => {
+      try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null); }
+      catch (e) { reject(new Error("invalid JSON body")); }
+    });
+    req.on("error", reject);
+  });
+}
+
 function send(res, status, headers, body) {
   res.writeHead(status, headers);
   if (body) res.end(body);
@@ -128,6 +195,49 @@ const server = http.createServer((req, res) => {
     const mMatch = pathname.match(/^\/m\/([^/]+)\/?$/);
     if (mMatch) {
       send(res, 302, { "Location": "/m.html?id=" + encodeURIComponent(mMatch[1]) });
+      return;
+    }
+
+    // Phase 1a API: /api/* (local dev; production calls the Supabase Edge Function).
+    if (pathname === "/api" || pathname.startsWith("/api/")) {
+      const apiPath = pathname.slice("/api".length) || "/";
+      const cors = {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "content-type",
+        "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+      };
+      if (req.method === "OPTIONS") { send(res, 204, cors); return; }
+      (async () => {
+        let bodyObj = null;
+        if (req.method === "POST") {
+          try { bodyObj = await readJsonBody(req); }
+          catch (e) {
+            return send(res, 400, Object.assign({ "Content-Type": "application/json" }, cors),
+              JSON.stringify({ error: e.message }));
+          }
+        }
+        try {
+          const r = await apiRoute(req.method, apiPath, bodyObj);
+          send(res, r.status, Object.assign({ "Content-Type": "application/json" }, cors),
+            r.json == null ? "" : JSON.stringify(r.json));
+        } catch (e) {
+          send(res, 500, Object.assign({ "Content-Type": "application/json" }, cors),
+            JSON.stringify({ error: String((e && e.message) || e) }));
+        }
+      })();
+      return;
+    }
+
+    // Locally stored generated models (local store only; production uses Supabase Storage).
+    if (pathname.startsWith("/local-models/")) {
+      const rel = pathname.slice("/local-models/".length);
+      const base = path.join(LOCAL_DIR, "models");
+      const p = path.normalize(path.join(base, rel));
+      if (!p.startsWith(base)) {
+        send(res, 403, { "Content-Type": "text/plain" }, "Forbidden");
+        return;
+      }
+      serveFile(res, p, null);
       return;
     }
 
