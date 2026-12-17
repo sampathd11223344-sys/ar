@@ -121,9 +121,23 @@ function showResult(model) {
   hide($("pick-card")); hide($("progress-card")); hide($("error-card"));
   var src = model.glb_url || ("models/" + model.id + ".glb");
   var mv = $("rmv");
+
+  if (!window.customElements || !customElements.get("model-viewer")) {
+    var s = document.createElement("script");
+    s.type = "module";
+    s.src = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer-module.min.js";
+    document.head.appendChild(s);
+  }
+  mv.addEventListener("load", function () {
+    $("result-note").textContent = model.note ? ("Note: " + model.note) : "";
+  });
+  mv.addEventListener("error", function () {
+    $("result-note").textContent = "Could not load the 3D preview — refresh the page and try again.";
+  });
   mv.setAttribute("src", src);
+
   $("result-title").textContent = "🎉 " + (model.name || "Your model") + " is ready!";
-  $("result-note").textContent = model.note ? ("Note: " + model.note) : "";
+  $("result-note").textContent = "Loading 3D preview…";
   var pageURL = new URL("m.html?id=" + encodeURIComponent(model.id), location.href).href;
   $("r-ar").onclick = function () {
     try { mv.activateAR(); }

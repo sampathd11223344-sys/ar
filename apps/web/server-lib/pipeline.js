@@ -74,6 +74,10 @@ function makeSupabaseStore(url, serviceKey) {
       body: JSON.stringify(m),
     }).then(one),
     getModel: (id) => rest("models?id=eq." + encodeURIComponent(id) + "&limit=1", { headers: baseHeaders }).then(one),
+    listModels: async (limit) => {
+      const rows = await rest("models?order=created_at.desc&limit=" + (limit || 12), { headers: baseHeaders });
+      return Array.isArray(rows) ? rows : [];
+    },
     uploadGlb: async (path, bytes, contentType) => {
       const res = await fetch(url + "/storage/v1/object/models/" + path, {
         method: "POST",
@@ -247,8 +251,8 @@ function createRouter(deps) {
        Normalise to the known route suffix so any mount point works. */
     const origPath = String(rawPath || "");
     let path = origPath;
-    const m = origPath.match(/(\/health|\/jobs\/[^/]+|\/models\/[^/]+)\/?$/);
-    if (m) path = m[1];
+    const nm = origPath.match(/(\/health|\/jobs\/[^/]+|\/models\/[^/]+|\/models)\/?$/);
+    if (nm) path = nm[1];
     else path = "/";
 
     if (method === "GET" && path === "/health") {
@@ -319,6 +323,11 @@ function createRouter(deps) {
       const model = await deps.store.getModel(decodeURIComponent(m[1]));
       if (!model) return { status: 404, json: { error: "model not found" } };
       return { status: 200, json: { model: model } };
+    }
+
+    if (method === "GET" && path === "/models") {
+      const list = await deps.store.listModels(12);
+      return { status: 200, json: { models: list } };
     }
 
     return { status: 404, json: { error: "not found", got: origPath } };

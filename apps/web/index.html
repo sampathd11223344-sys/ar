@@ -30,6 +30,14 @@
   <div class="wrap">
     <div class="status-strip" id="status"></div>
 
+    <div id="creations" hidden>
+      <div class="section-title">
+        <h2>✨ Your creations</h2>
+        <span>models generated from your photos</span>
+      </div>
+      <div class="grid" id="creations-grid" style="margin-bottom: 30px;"></div>
+    </div>
+
     <div class="section-title">
       <h2>All models</h2>
       <span id="count"></span>
@@ -43,8 +51,9 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="vendor/qrcode.min.js"></script>
-  <script src="vendor/model-viewer.min.js"></script>
+  <script src="vendor/model-viewer-umd.min.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -83,6 +83,12 @@ function makeLocalStore(dir) {
       save(db); return j;
     },
     getJob: async (id) => load().jobs[id] || null,
+    listModels: async (limit) => {
+      const db = load();
+      return Object.values(db.models)
+        .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
+        .slice(0, limit || 12);
+    },
     insertModel: async (m) => {
       const db = load(); m.created_at = new Date().toISOString();
       db.models[m.id] = m; save(db); return m;

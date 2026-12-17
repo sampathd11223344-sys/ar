@@ -31,6 +31,7 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{"name":"CI Smoke Test","demo":true,"imageBase64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==","mime":"image/jpeg"}' 2>&1)
           CODE=$(curl -sS --max-time 30 -o /dev/null -w "%{http_code}" "$BASE/models/does-not-exist" 2>&1)
+          LIST=$(curl -sS --max-time 30 "$BASE/models" 2>&1)
 
           {
             echo "## Live API smoke test"
@@ -52,5 +53,7 @@ jobs:
           echo "$HEALTH" | grep -q '"ok":true' || { echo "::error::health assertion failed"; exit 1; }
           echo "$RESP" | grep -q '"status":"done"' || { echo "::error::job-done assertion failed"; exit 1; }
           echo "$RESP" | grep -q '"model"' || { echo "::error::model assertion failed"; exit 1; }
+          echo "::notice::models_list=${LIST:0:300}"
+          echo "$LIST" | grep -q '"models"' || { echo "::error::models list assertion failed"; exit 1; }
           test "$CODE" = "404" || { echo "::error::404 assertion failed (got $CODE)"; exit 1; }
           echo "ALL ASSERTIONS PASSED"

@@ -38,6 +38,48 @@ function showQR(title, url) {
 }
 
 /* ---- Gallery ---- */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function loadCreations() {
+  const wrap = document.getElementById("creations");
+  const grid = document.getElementById("creations-grid");
+  if (!wrap || !grid) return;
+  try {
+    const res = await fetch(apiUrl("/models"));
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = data.models || [];
+    if (!list.length) return;
+
+    list.forEach((m) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const viewUrl = "m.html?id=" + encodeURIComponent(m.id);
+      const abs = absUrl(viewUrl);
+      const glb = m.glb_url || ("models/" + m.id + ".glb");
+      card.innerHTML = `
+        <div class="cover object">✨</div>
+        <div class="body">
+          <span class="badge object">your creation</span>
+          <h3>${esc(m.name || m.id)}</h3>
+          <div class="meta">${esc(m.note || "generated model")}</div>
+          <div class="actions">
+            <a class="btn green" href="${viewUrl}">👁 View in AR</a>
+            <button class="btn secondary" data-qr="${abs}" data-name="${esc(m.name || m.id)}">📱 QR</button>
+          </div>
+        </div>`;
+      card.querySelector("[data-qr]").addEventListener("click", (e) => {
+        showQR(e.currentTarget.dataset.name + " — scan to view in AR", e.currentTarget.dataset.qr);
+      });
+      grid.appendChild(card);
+    });
+    wrap.hidden = false;
+  } catch (e) { /* API unavailable — gallery still works */ }
+}
+
 async function loadGallery() {
   const grid = document.getElementById("grid");
   const status = document.getElementById("status");
@@ -85,4 +127,7 @@ async function loadGallery() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", loadGallery);
+document.addEventListener("DOMContentLoaded", () => {
+  loadGallery();
+  loadCreations();
+});
